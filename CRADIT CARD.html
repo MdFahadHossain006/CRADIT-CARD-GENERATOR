@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Premium Card</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI;
+    background:linear-gradient(135deg,#141E30,#243B55);
+    text-align:center;
+    color:white;
+}
+
+/* Developer Banner */
+.developer-banner{
+    font-size:30px;
+    font-weight:bold;
+    padding:25px;
+    background:linear-gradient(90deg,#ff512f,#dd2476);
+    letter-spacing:3px;
+    text-transform:uppercase;
+    box-shadow:0 5px 20px rgba(0,0,0,0.5);
+}
+
+/* CONTRACT Button */
+.contact-btn{
+    display:inline-block;
+    margin:20px;
+    padding:14px 40px;
+    font-size:18px;
+    font-weight:bold;
+    color:white;
+    text-decoration:none;
+    border-radius:50px;
+    background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
+    box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    transition:0.3s;
+}
+.contact-btn:hover{
+    transform:scale(1.1);
+}
+
+/* Card Scene */
+.scene{
+    width:430px;
+    height:260px;
+    margin:30px auto;
+    perspective:1200px;
+}
+
+.card{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:1s;
+}
+
+.card.flip{
+    transform:rotateY(180deg);
+}
+
+.face{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:20px;
+    padding:20px;
+    backface-visibility:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.6);
+    overflow:hidden;
+}
+
+.front{
+    background:linear-gradient(135deg,#00416A,#799F0C);
+}
+
+.back{
+    background:#111;
+    transform:rotateY(180deg);
+}
+
+.chip{
+    width:60px;
+    height:45px;
+    background:gold;
+    border-radius:8px;
+}
+
+.bank{
+    position:absolute;
+    top:20px;
+    right:20px;
+    font-weight:bold;
+}
+
+.number{
+    margin-top:70px;
+    font-size:22px;
+    letter-spacing:3px;
+}
+
+.name{
+    position:absolute;
+    bottom:20px;
+    left:20px;
+}
+
+.exp{
+    position:absolute;
+    bottom:20px;
+    right:20px;
+}
+
+.custom-design{
+    position:absolute;
+    top:80px;
+    left:50%;
+    transform:translateX(-50%);
+    width:140px;
+    opacity:0.9;
+}
+
+.watermark{
+    position:absolute;
+    bottom:5px;
+    width:100%;
+    font-size:10px;
+    font-weight:bold;
+    opacity:0.4;
+    text-align:center;
+}
+
+input,button{
+    padding:8px;
+    margin:5px;
+    border-radius:6px;
+    border:none;
+}
+
+.flip-text{
+    cursor:pointer;
+    font-weight:bold;
+    text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="developer-banner">
+THIS PAGE IS DEVELOPED BY- MD.FAHAD HOSSAIN
+</div>
+
+<a class="contact-btn" href="https://www.instagram.com/mdfahadhossain006" target="_blank">
+CONTACT
+</a>
+
+<div>
+<input type="text" id="bankName" placeholder="Bank Name">
+<input type="text" id="cardNumber" placeholder="Card Number">
+<input type="text" id="cardName" placeholder="Card Holder Name">
+<input type="text" id="expiry" placeholder="MM/YY">
+<input type="text" id="cvv" placeholder="CVV">
+<input type="color" id="colorPicker">
+<input type="file" id="designUpload">
+
+<br>
+
+<button onclick="generate()">Generate</button>
+<button onclick="downloadPNG()">Download PNG</button>
+<button onclick="downloadPDF()">Download PDF</button>
+
+<p class="flip-text" onclick="flipCard()">FLIP</p>
+
+</div>
+
+<div class="scene">
+<div class="card" id="card">
+
+<div class="face front">
+<div class="chip"></div>
+<div class="bank" id="bankText">Bank Name</div>
+<img id="designImage" class="custom-design">
+<div class="number" id="numberText">1234 5678 9012 3456</div>
+<div class="name" id="nameText">Name Surname</div>
+<div class="exp" id="expText">22/01</div>
+</div>
+
+<div class="face back">
+<div style="background:black;height:40px;margin-top:20px;"></div>
+<p style="margin-top:40px;">CVV: <span id="cvvText">123</span></p>
+<div class="watermark">
+THIS CARD IS DEVELOPED BY - MD. FAHAD HOSSAIN
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+function generate(){
+document.getElementById("bankText").innerText=document.getElementById("bankName").value;
+document.getElementById("numberText").innerText=document.getElementById("cardNumber").value;
+document.getElementById("nameText").innerText=document.getElementById("cardName").value;
+document.getElementById("expText").innerText=document.getElementById("expiry").value;
+document.getElementById("cvvText").innerText=document.getElementById("cvv").value;
+
+let color=document.getElementById("colorPicker").value;
+if(color){
+document.querySelector(".front").style.background=color;
+}
+
+let file=document.getElementById("designUpload").files[0];
+if(file){
+let reader=new FileReader();
+reader.onload=function(e){
+document.getElementById("designImage").src=e.target.result;
+}
+reader.readAsDataURL(file);
+}
+}
+
+function flipCard(){
+document.getElementById("card").classList.toggle("flip");
+}
+
+/* PNG Front + Back Together */
+function downloadPNG(){
+Promise.all([
+html2canvas(document.querySelector(".front")),
+html2canvas(document.querySelector(".back"))
+]).then(([frontCanvas, backCanvas])=>{
+
+let finalCanvas=document.createElement("canvas");
+let ctx=finalCanvas.getContext("2d");
+
+finalCanvas.width=frontCanvas.width;
+finalCanvas.height=frontCanvas.height*2;
+
+ctx.drawImage(frontCanvas,0,0);
+ctx.drawImage(backCanvas,0,frontCanvas.height);
+
+let link=document.createElement("a");
+link.download="card_both_sides.png";
+link.href=finalCanvas.toDataURL();
+link.click();
+
+});
+}
+
+/* PDF 2 Pages */
+function downloadPDF(){
+Promise.all([
+html2canvas(document.querySelector(".front")),
+html2canvas(document.querySelector(".back"))
+]).then(([frontCanvas, backCanvas])=>{
+
+const { jsPDF }=window.jspdf;
+let pdf=new jsPDF();
+
+pdf.addImage(frontCanvas.toDataURL("image/png"),"PNG",10,10,180,110);
+pdf.addPage();
+pdf.addImage(backCanvas.toDataURL("image/png"),"PNG",10,10,180,110);
+
+pdf.save("card_both_sides.pdf");
+
+});
+}
+
+</script>
+
+</body>
+</html>
